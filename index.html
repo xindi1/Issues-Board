@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Issues Board" />
+  <title>Issues Board</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div>
+          <p class="eyebrow">Personal Casebook</p>
+          <h1>Issues Board</h1>
+        </div>
+        <div class="topbar__actions">
+          <button id="installBtn" class="ghost-btn hidden" type="button">Install</button>
+          <button id="themeToggle" class="ghost-btn" type="button" aria-label="Toggle theme">◐</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="summary-panel card">
+        <div class="summary-header">
+          <div>
+            <p class="section-kicker">Dashboard</p>
+            <h2>Season Overview</h2>
+          </div>
+          <div class="summary-actions">
+            <button id="openExportBtn" class="ghost-btn" type="button">Export JSON</button>
+            <label class="ghost-btn file-label" for="importInput">Import JSON</label>
+            <input id="importInput" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-tile">
+            <span class="stat-label">Buckets</span>
+            <strong id="statBuckets">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Issues</span>
+            <strong id="statIssues">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Active</span>
+            <strong id="statActive">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Improving</span>
+            <strong id="statImproving">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Worsening</span>
+            <strong id="statWorsening">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">High Priority</span>
+            <strong id="statHighPriority">0</strong>
+          </div>
+        </div>
+
+        <div class="summary-subsections">
+          <div class="subsection">
+            <div class="subsection-header">
+              <h3>Recent Developments</h3>
+              <button id="toggleRecentBtn" class="mini-btn" type="button">Collapse</button>
+            </div>
+            <div id="recentDevelopments" class="stack-list"></div>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-header">
+              <h3>Needs Attention</h3>
+            </div>
+            <div id="attentionList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls-panel card">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Create</p>
+            <h2>Quick Add</h2>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button id="addBucketBtn" class="primary-btn" type="button">New Bucket</button>
+          <button id="addIssueBtn" class="secondary-btn" type="button">New Issue</button>
+          <button id="addInstanceBtn" class="secondary-btn" type="button">New Development</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Filter</p>
+            <h2>Search & Focus</h2>
+          </div>
+          <button id="clearFiltersBtn" class="ghost-btn" type="button">Clear</button>
+        </div>
+
+        <form id="filterForm" class="filter-grid">
+          <label>
+            <span>Text Search</span>
+            <input id="filterText" type="text" placeholder="Search issues, buckets, instances..." />
+          </label>
+
+          <label>
+            <span>Bucket</span>
+            <select id="filterBucket">
+              <option value="">All Buckets</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Status</span>
+            <select id="filterStatus">
+              <option value="">All Statuses</option>
+              <option>Active</option>
+              <option>Improving</option>
+              <option>Stable</option>
+              <option>Escalating</option>
+              <option>Resolved</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Direction</span>
+            <select id="filterDirection">
+              <option value="">All Directions</option>
+              <option>Improving</option>
+              <option>Mixed</option>
+              <option>Static</option>
+              <option>Worsening</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Priority</span>
+            <select id="filterPriority">
+              <option value="">All Priorities</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Impact</span>
+            <select id="filterImpact">
+              <option value="">All Impacts</option>
+              <option>Positive</option>
+              <option>Neutral</option>
+              <option>Negative</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Significance</span>
+            <select id="filterSignificance">
+              <option value="">All Significance</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Major</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Sort Issues</span>
+            <select id="sortIssues">
+              <option value="priority-desc">Priority: High → Low</option>
+              <option value="priority-asc">Priority: Low → High</option>
+              <option value="title-asc">Title: A → Z</option>
+              <option value="title-desc">Title: Z → A</option>
+              <option value="recent-desc">Latest Development</option>
+              <option value="start-desc">Newest Start Date</option>
+              <option value="start-asc">Oldest Start Date</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Sort Developments</span>
+            <select id="sortInstances">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+            </select>
+          </label>
+        </form>
+      </section>
+
+      <section class="board-layout">
+        <section class="card board-column">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Level 1</p>
+              <h2>Buckets</h2>
+            </div>
+          </div>
+          <div id="bucketList" class="bucket-list"></div>
+        </section>
+
+        <section class="card board-column">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Level 2</p>
+              <h2>Issues</h2>
+            </div>
+            <button id="collapseIssuesBtn" class="mini-btn" type="button">Collapse</button>
+          </div>
+          <div id="issueList" class="issue-list"></div>
+        </section>
+
+        <section class="card board-column">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Level 3</p>
+              <h2>Issue Detail</h2>
+            </div>
+            <button id="collapseDetailBtn" class="mini-btn" type="button">Collapse</button>
+          </div>
+          <div id="issueDetail" class="issue-detail empty-state">
+            Select an issue to view its full casebook.
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button id="closeModalBtn" class="ghost-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="modalForm" class="modal-form"></form>
+    </div>
+  </div>
+
+  <template id="bucketCardTemplate">
+    <article class="bucket-card">
+      <button class="bucket-main" type="button">
+        <div class="bucket-main__top">
+          <h3 class="bucket-name"></h3>
+          <span class="pill bucket-count"></span>
+        </div>
+        <p class="bucket-description"></p>
+      </button>
+      <div class="card-actions">
+        <button class="mini-btn edit-bucket-btn" type="button">Edit</button>
+        <button class="mini-btn danger-btn delete-bucket-btn" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="issueCardTemplate">
+    <article class="issue-card">
+      <div class="issue-topline">
+        <button class="pin-btn" type="button" aria-label="Pin issue">☆</button>
+        <button class="issue-open-btn issue-title-btn" type="button">
+          <h3 class="issue-title"></h3>
+        </button>
+      </div>
+
+      <p class="issue-description"></p>
+
+      <div class="tag-row">
+        <span class="pill issue-status"></span>
+        <span class="pill issue-direction"></span>
+        <span class="pill issue-priority"></span>
+      </div>
+
+      <div class="issue-meta-grid">
+        <div>
+          <span class="meta-label">Bucket</span>
+          <strong class="issue-bucket"></strong>
+        </div>
+        <div>
+          <span class="meta-label">Instances</span>
+          <strong class="issue-instance-count"></strong>
+        </div>
+        <div>
+          <span class="meta-label">Start</span>
+          <strong class="issue-start-date"></strong>
+        </div>
+        <div>
+          <span class="meta-label">Latest</span>
+          <strong class="issue-latest"></strong>
+        </div>
+      </div>
+
+      <p class="issue-latest-title subtle"></p>
+
+      <div class="card-actions">
+        <button class="mini-btn quick-instance-btn" type="button">Quick Add</button>
+        <button class="mini-btn edit-issue-btn" type="button">Edit</button>
+        <button class="mini-btn danger-btn delete-issue-btn" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="instanceItemTemplate">
+    <article class="instance-item">
+      <div class="instance-head">
+        <div>
+          <h4 class="instance-title"></h4>
+          <p class="instance-date"></p>
+        </div>
+        <div class="tag-row compact">
+          <span class="pill instance-impact"></span>
+          <span class="pill instance-significance"></span>
+        </div>
+      </div>
+      <p class="instance-body"></p>
+      <div class="instance-meta"></div>
+      <div class="card-actions">
+        <button class="mini-btn edit-instance-btn" type="button">Edit</button>
+        <button class="mini-btn danger-btn delete-instance-btn" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
